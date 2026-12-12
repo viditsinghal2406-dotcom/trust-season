@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trust Season: a village that learns who to trust</title>
+  <meta name="description" content="A farming village where every household plays the prisoner's dilemma with its neighbours, and copies whoever gets richer.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231f7a63'/><path d='M8 15V3M8 7L4 4M8 10l4-4' stroke='%23f7ecd0' stroke-width='2' fill='none'/></svg>">
+</head>
+<body>
+  <header>
+    <h1>Trust Season</h1>
+    <p class="lede">I built a village of farming households. Every season each one deals with its eight neighbours: share the work, or take the other family's share. Then the poorer ones look over the fence and copy whoever did better. Watch what grows.</p>
+  </header>
+
+  <main>
+    <section class="field" aria-label="The village">
+      <div class="plot">
+        <canvas id="town" role="img" aria-label="Grid of households, each drawn as the crop for its strategy"></canvas>
+        <p class="caption"><strong id="season"></strong> <span id="tip">Tap a plot to meet the household. Bigger plants had a richer season.</span></p>
+        <canvas id="shares" role="img" aria-label="Share of the village held by each strategy over time"></canvas>
+        <p class="caption">Who holds how much of the village, season by season.</p>
+      </div>
+
+      <div class="shed">
+        <div class="row">
+          <button id="play">Play</button>
+          <button id="step">One season</button>
+          <button id="reset">Start over</button>
+          <label class="inline">Speed <input id="speed" type="range" min="1" max="12" value="4"></label>
+        </div>
+        <fieldset>
+          <legend>Try one of these</legend>
+          <div id="scenarios" class="row"></div>
+          <p id="scenarioNote" class="note"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Who moves in</legend>
+          <p class="note">A strategy is a rule for choosing share or cheat. Set how common each one is at the start.</p>
+          <div id="mix"></div>
+        </fieldset>
+        <fieldset>
+          <legend>The weather</legend>
+          <label class="slider">Dealings per season <output></output><input id="rounds" type="range" min="1" max="50"></label>
+          <label class="slider">Mistake rate <output></output><input id="noise" type="range" min="0" max="0.2" step="0.01"></label>
+          <label class="slider">Mutation (a household tries something new) <output></output><input id="mutation" type="range" min="0" max="0.02" step="0.001"></label>
+          <label class="slider">Village width <output></output><input id="size" type="range" min="10" max="36" step="2"></label>
+          <label class="check"><input id="mixed" type="checkbox"> Strangers only: draw new random partners every season</label>
+        </fieldset>
+        <div class="row seed">
+          <label>Seed <input id="seed" type="number" min="0" max="999999"></label>
+          <button id="dice">New seed</button>
+          <button id="share">Copy link</button>
+        </div>
+        <p class="note">The seed is the starting number for all the dice. Same seed and settings, same village. Changing a setting starts over.</p>
+      </div>
+    </section>
+
+    <article>
+      <h2>One handshake: cheat</h2>
+      <p>This is the prisoner's dilemma: two people each choose to cooperate (share) or cheat. Both share, 3 points each. Both cheat, 1 each. One cheats a sharer, the cheat gets 5 and the sharer gets nothing. If you only meet once, cheating pays whatever the other one does.</p>
+      <p class="proof" data-claim="oneShotCheatWins"></p>
+      <button data-scene="oneshot">Show me one-meeting seasons</button>
+
+      <h2>A long acquaintance: don't</h2>
+      <p>Meet again and again and the other side can answer back. Tit for tat (share first, then copy their last move) loses a little to a cheat on day one and never falls for it twice.</p>
+      <p class="proof" data-claim="longGameTftBeatsCheat"></p>
+      <label class="slider">Meetings in the replay below <output></output><input id="longRounds" type="range" min="1" max="100" value="12"></label>
+    </article>
+
+    <section id="match" aria-label="Replay a match">
+      <h2>Replay a match</h2>
+      <div class="row">
+        <label>First household <select id="a"></select></label>
+        <label>Second household <select id="b"></select></label>
+        <button id="again">Deal again</button>
+      </div>
+      <div id="history"></div>
+      <p id="result" class="note" aria-live="polite"></p>
+    </section>
+
+    <article>
+      <h2>Mistakes, and why forgiving helps</h2>
+      <p>A mistake here means a move comes out the opposite of what was meant. Two tit-for-tat households then fall into a feud: you hit me, so I hit you, so you hit me. Generous tit for tat forgives one time in three, which is usually enough to end it. Put the mistake rate up and replay two of each.</p>
+      <label class="slider">Mistake rate in the replay and the contest <output></output><input id="matchNoise" type="range" min="0" max="0.2" step="0.01" value="0.05"></label>
+      <p class="proof" data-claim="generousWinsAmongNice"></p>
+      <p>Forgiveness is not free, though. Put cheats and coin-flippers back into the room and the generous one gets milked.</p>
+      <p class="proof" data-claim="generousLosesInFullRoster"></p>
+    </article>
+
+    <section id="contest" aria-label="Round-robin contest">
+      <h2>The contest</h2>
+      <p>Round robin: every strategy meets every other one, and a copy of itself. The score is points per meeting.</p>
+      <label class="slider">Meetings per match <output></output><input id="tRounds" type="range" min="1" max="200" value="100"></label>
+      <label class="check"><input type="checkbox" id="niceOnly"> Leave out cheats, detectives and coin-flippers</label>
+      <ol id="board"></ol>
+    </section>
+
+    <section id="custom" aria-label="Build a household">
+      <h2>Build your own household</h2>
+      <p>Each slider is the chance of sharing after what happened last time. They join the contest, the replay and the village (give them a share under "Who moves in").</p>
+      <div id="traits"></div>
+    </section>
+
+    <article>
+      <h2>Good neighbours</h2>
+      <p>When partners are strangers drawn from anywhere, a cheat feeds off the whole village. When you only deal with the eight plots around you, sharers who sit together mostly feed each other, and the cheat at the edge of the patch looks poor next to them. I gave each household just two dealings a season, too few for grudges to do much.</p>
+      <p class="proof" data-claim="neighboursProtectCooperators"></p>
+      <div class="row">
+        <button data-scene="neighbours">Neighbours</button>
+        <button data-scene="strangers">Strangers</button>
+      </div>
+      <p class="note">The rule matters: a household copies the richest plot next to it, only if that plot is strictly richer, and everyone switches at the same moment. A different copying rule can give a different village. With one dealing per season, neighbours don't save anybody: <span data-claim="oneRoundTownFallsToCheats"></span></p>
+    </article>
+  </main>
+
+  <footer>
+    <p>The tournament idea and tit for tat's fame come from Robert Axelrod's <cite>The Evolution of Cooperation</cite> (1984). Nicky Case's <a href="https://ncase.me/trust/">The Evolution of Trust</a> is the explorable that made me want to poke at this myself. Numbers on this page come from seed sweeps run when the site is built. <a href="https://github.com/viditsinghal2406-dotcom/trust-season">Code</a>.</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
