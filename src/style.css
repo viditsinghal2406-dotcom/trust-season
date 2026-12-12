@@ -5,6 +5,7 @@ header, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 header { padding-top: 36px; border-bottom: 6px double var(--paddy); }
 h1, h2, legend { font-family: 'Rokkitt', 'Rockwell', serif; line-height: 1.05; color: var(--paddy); }
 h1 { font-size: clamp(48px, 11vw, 104px); margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+.well { float: right; width: clamp(64px, 13vw, 130px); fill: none; stroke: var(--soil); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 h2 { font-size: 32px; margin: 56px 0 10px; font-weight: 800; }
 .lede { max-width: 62ch; font-size: 19px; margin: 8px 0 24px; }
 .field { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 28px; }
@@ -36,6 +37,9 @@ input[type=number] { width: 7.5em; }
 article, #match, #contest, #custom { max-width: 66ch; margin: 0 auto; }
 .proof { border-left: 6px solid #d9a400; background: var(--straw); padding: 10px 16px; }
 .fresh { display: block; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; table-layout: fixed; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 0; text-align: center; }
+tr > :first-child { text-align: left; width: 6.5em; }
 .strip { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: 8px 0; }
 .strip i { font-style: normal; width: 24px; height: 24px; display: grid; place-items: center; font-size: 13px; border: 1.5px solid var(--soil); }
 .strip .share { background: #cfe0a4; }

@@ -3,6 +3,11 @@ import { roundRobin } from './tournament.js';
 import { makeTown, step, shares } from './evolution.js';
 import * as S from './strategies.js';
 
+// Forgiveness claim: half tit for tat, half generous.
+export const FORGIVE_MIX = [0, 0, 50, 0, 50, 0, 0, 0];
+
+// Town claims: a third always cooperate, a third always cheat, the rest tit for tat.
+export const CLAIM_MIX = [30, 30, 40, 0, 0, 0, 0];
 export const NICE_FIELD = () => [S.alwaysCooperate(), S.titForTat(), S.grudger(), S.generousTitForTat()];
 
 // 95% Wilson interval for a proportion
@@ -14,10 +19,10 @@ export function wilson(k, n) {
 }
 
 // Fraction of seeds in which strategy `a` ends with more points than `b`.
-export function beats(field, a, b, { rounds, noise, seeds }) {
+export function beats(field, a, b, { rounds, noise, seeds, selfPlay = true }) {
   let wins = 0, diff = 0;
   for (const seed of seeds) {
-    const t = roundRobin(field(), rounds, noise, makeRng(seed));
+    const t = roundRobin(field(), rounds, noise, makeRng(seed), { selfPlay });
     const sa = t.find((x) => x.name === a).total, sb = t.find((x) => x.name === b).total;
     if (sa > sb) wins++;
     diff += sa - sb;
@@ -27,7 +32,7 @@ export function beats(field, a, b, { rounds, noise, seeds }) {
 
 // Run a town many times; report how much of it ends up "nice" and how often cheaters nearly vanish.
 export function townSweep({ mix, rounds, noise = 0, mixed, size = 20, generations = 100, mutation = 0, seeds }) {
-  let nice = 0, cleared = 0;
+  let nice = 0, cleared = 0, forgiversAhead = 0;
   const total = size * size;
   for (const seed of seeds) {
     const town = makeTown({ w: size, h: size, pool: S.makeRoster(), mix, rounds, noise, mutation, mixed }, makeRng(seed));
@@ -35,6 +40,7 @@ export function townSweep({ mix, rounds, noise = 0, mixed, size = 20, generation
     const s = shares(town); // order: ALLC, ALLD, TFT, Grudger, GTFT, Detective, Random
     nice += (s[0] + s[2] + s[3] + s[4]) / total;
     if (s[1] / total < 0.1) cleared++;
+    if (s[4] > s[2]) forgiversAhead++;
   }
-  return { niceShare: nice / seeds.length, cleared, n: seeds.length, rate: cleared / seeds.length, ci: wilson(cleared, seeds.length) };
+  return { niceShare: nice / seeds.length, cleared, forgiversAhead, n: seeds.length, rate: cleared / seeds.length, ci: wilson(cleared, seeds.length) };
 }

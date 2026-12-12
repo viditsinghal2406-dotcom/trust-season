@@ -32,18 +32,19 @@ Everything random comes from one seeded generator, so a seed and settings (both 
 
 ## What the sweeps say
 
-These were run on seeds that were never used while building.
+Run on seeds that were never used while building.
 
-- One meeting: always cheat beats tit for tat. 200 meetings: tit for tat beats always cheat.
-- At 5% mistakes, generous tit for tat finishes ahead of tit for tat among mostly nice players (138 of 200 seeds) and behind it with the full roster in the room (ahead in only 70 of 200).
-- With two dealings a season, fixed neighbours push cheats below a tenth of the village in 59 of 100 seeds. Random strangers never do (0 of 100).
+- One meeting per match: always cheat finishes the round-robin ahead of tit for tat. 200 meetings: the order flips, although cheat still edges tit for tat in their own match.
+- At 5% mistakes, two generous households earn more than two tit-for-tats (200 of 200 seeds). Head to head in a contest without self-play, the generous one is ahead in only 4 of 200.
+- On the grid, with 5% mistakes and ten meetings a season, a half-and-half village ends with more forgivers than copycats in most seeds. Among strangers it rarely does.
+- With two or three meetings a season, fixed neighbours push cheats out far more often than random strangers do. From about six meetings, strangers manage too. With one, nobody does.
 
-The spatial result depends on the copying rule described above. A different rule can give a different village.
+The page shows the exact counts. The town results depend on the copying rule described above, a 20 by 20 grid and 100 seasons.
 
 ## Credits
 
-Robert Axelrod's *The Evolution of Cooperation* (1984) for the tournaments and tit for tat. Nicky Case's [The Evolution of Trust](https://ncase.me/trust/), the explorable that made me want to poke at this myself. Fonts: Rokkitt and Literata.
+Robert Axelrod's *The Evolution of Cooperation* (1984) for the tournaments and tit for tat. Nicky Case's [The Evolution of Trust](https://ncase.me/trust/), an explorable on the same question and worth your time. Fonts: Rokkitt and Literata.
 
 ## What I learned
 
-I expected forgiveness to be a plain good idea once mistakes were possible. It isn't. It pays in a room of mostly nice players and costs you in a room with cheats and coin-flippers. I also expected neighbourhoods to do the heavy lifting. With ten dealings a season, the same starting mix clears out its cheats even among strangers (100 of 100 seeds). The grid earns its keep when households only deal twice.
+My first write-up said generous tit for tat beats tit for tat among nice players. It did in my tournament, but only because each strategy also played a copy of itself. Take that one match away and the result reverses. The honest version is about who you keep meeting, which is also why the grid matters.

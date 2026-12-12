@@ -1,5 +1,5 @@
 {
-  "hash": "cbf92bf06671c8ac",
+  "hash": "3e49eac870be9bae",
   "claims": {
     "oneShotCheatWins": {
       "wins": 200,
@@ -23,71 +23,91 @@
       "meanDiff": 764.47,
       "pass": true
     },
-    "generousWinsAmongNice": {
-      "wins": 138,
+    "generousPairsEarnMore": {
+      "wins": 200,
       "n": 200,
-      "rate": 0.69,
-      "ci": [
-        0.622826945087378,
-        0.75001157266366
-      ],
-      "meanDiff": 27.425,
       "pass": true
     },
-    "generousLosesInFullRoster": {
-      "wins": 70,
+    "generousTrailsHeadOn": {
+      "wins": 4,
       "n": 200,
-      "rate": 0.35,
+      "rate": 0.02,
       "ci": [
-        0.28728715939415395,
-        0.41836664238134236
+        0.007804300176394188,
+        0.050287865505193874
       ],
-      "meanDiff": -89.355,
+      "meanDiff": -93.155,
+      "pass": true
+    },
+    "forgiversSpreadOnTheGrid": {
+      "grid": 100,
+      "strangers": 5,
+      "n": 100,
       "pass": true
     },
     "neighboursProtectCooperators": {
-      "spatial": {
-        "niceShare": 0.5658000000000001,
-        "cleared": 59,
-        "n": 100,
-        "rate": 0.59,
-        "ci": [
-          0.4920125056109662,
-          0.6813284290433533
-        ]
-      },
-      "mixed": {
-        "niceShare": 0,
-        "cleared": 0,
-        "n": 100,
-        "rate": 0,
-        "ci": [
-          0,
-          0.03699480747600191
-        ]
-      },
+      "window": [
+        {
+          "rounds": 1,
+          "spatial": 0,
+          "strangers": 0
+        },
+        {
+          "rounds": 2,
+          "spatial": 59,
+          "strangers": 0
+        },
+        {
+          "rounds": 3,
+          "spatial": 100,
+          "strangers": 1
+        },
+        {
+          "rounds": 4,
+          "spatial": 100,
+          "strangers": 39
+        },
+        {
+          "rounds": 5,
+          "spatial": 100,
+          "strangers": 81
+        },
+        {
+          "rounds": 6,
+          "spatial": 100,
+          "strangers": 99
+        },
+        {
+          "rounds": 7,
+          "spatial": 100,
+          "strangers": 100
+        },
+        {
+          "rounds": 8,
+          "spatial": 100,
+          "strangers": 100
+        },
+        {
+          "rounds": 9,
+          "spatial": 100,
+          "strangers": 99
+        },
+        {
+          "rounds": 10,
+          "spatial": 100,
+          "strangers": 100
+        }
+      ],
       "pass": true
     },
     "oneRoundTownFallsToCheats": {
-      "niceShare": 0.00045,
       "cleared": 0,
       "n": 100,
-      "rate": 0,
-      "ci": [
-        0,
-        0.03699480747600191
-      ],
       "pass": true
     },
     "longSeasonsStrangers": {
-      "niceShare": 1,
       "cleared": 100,
       "n": 100,
-      "rate": 1,
-      "ci": [
-        0.9630051925239981,
-        0.9999999999999999
-      ],
       "pass": true
     }
   }

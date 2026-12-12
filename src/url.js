@@ -5,7 +5,7 @@ export const DEFAULTS = {
   rounds: 10,
   noise: 0,
   mutation: 0,
-  size: 24,
+  size: 20,
   mixed: false,
   custom: [1, 1, 0.33, 1, 0.33], // initial, bothCoop, cheated, iCheated, bothCheat
 };

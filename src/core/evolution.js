@@ -38,13 +38,15 @@ function partners(town) {
   if (!town.mixed) {
     for (let i = 0; i < n; i++) for (const j of neighbours(town, i)) if (j > i) link(i, j);
   } else {
-    // control: 4 random partners each, so about 8 per person, with no spatial structure
-    for (let i = 0; i < n; i++) {
-      for (let k = 0; k < 4; k++) {
-        let j = (town.rng() * n) | 0;
-        if (j === i) j = (j + 1) % n;
-        link(i, j);
+    // control: eight rounds of random pairing, so everyone has exactly eight partners, as on the grid,
+    // and only the geography differs. (Village width is even, so nobody is left over.)
+    const order = Array.from({ length: n }, (_, i) => i);
+    for (let k = 0; k < 8; k++) {
+      for (let i = n - 1; i > 0; i--) {
+        const j = (town.rng() * (i + 1)) | 0;
+        [order[i], order[j]] = [order[j], order[i]];
       }
+      for (let i = 0; i + 1 < n; i += 2) link(order[i], order[i + 1]);
     }
   }
   return { lists, edges };
@@ -60,6 +62,7 @@ export function step(town) {
     scores[i] += r.sa; scores[j] += r.sb;
   }
   const next = cells.slice();
+  town.played = cells; // who earned these scores
   for (let i = 0; i < n; i++) {
     let best = scores[i], pick = [];
     for (const j of lists[i]) {

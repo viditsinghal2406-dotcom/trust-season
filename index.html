@@ -9,6 +9,11 @@
 </head>
 <body>
   <header>
+    <svg class="well" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M22 70q38 13 76 0v24q-38 17-76 0z" fill="#c9a46c"/><path d="M22 70q38-15 76 1q-36 14-76-1z" fill="#2f5d3a"/>
+      <path d="M31 67L34 26M89 68L86 25M27 30q33-12 67-2M60 24l1 33M53 57h15l-3 11h-10z"/>
+      <path d="M24 82q37 13 72 1M40 79v10M61 84v10M82 80v9M6 108q11-9 9-19M13 109q3-12 14-15M108 108q-9-10-6-20M101 110q-2-9-12-12"/>
+    </svg>
     <h1>Trust Season</h1>
     <p class="lede">I built a village of farming households. Every season each one deals with its eight neighbours: share the work, or take the other family's share. Then the poorer ones look over the fence and copy whoever did better. Watch what grows.</p>
   </header>
@@ -40,8 +45,8 @@
           <div id="mix"></div>
         </fieldset>
         <fieldset>
-          <legend>The weather</legend>
-          <label class="slider">Dealings per season <output></output><input id="rounds" type="range" min="1" max="50"></label>
+          <legend>Rules of the valley</legend>
+          <label class="slider">Meetings per season <output></output><input id="rounds" type="range" min="1" max="50"></label>
           <label class="slider">Mistake rate <output></output><input id="noise" type="range" min="0" max="0.2" step="0.01"></label>
           <label class="slider">Mutation (a household tries something new) <output></output><input id="mutation" type="range" min="0" max="0.02" step="0.001"></label>
           <label class="slider">Village width <output></output><input id="size" type="range" min="10" max="36" step="2"></label>
@@ -57,13 +62,13 @@
     </section>
 
     <article>
-      <h2>One handshake: cheat</h2>
+      <h2>If you only meet once</h2>
       <p>This is the prisoner's dilemma: two people each choose to cooperate (share) or cheat. Both share, 3 points each. Both cheat, 1 each. One cheats a sharer, the cheat gets 5 and the sharer gets nothing. If you only meet once, cheating pays whatever the other one does.</p>
       <p class="proof" data-claim="oneShotCheatWins"></p>
       <button data-scene="oneshot">Show me one-meeting seasons</button>
 
-      <h2>A long acquaintance: don't</h2>
-      <p>Meet again and again and the other side can answer back. Tit for tat (share first, then copy their last move) loses a little to a cheat on day one and never falls for it twice.</p>
+      <h2>If you keep meeting</h2>
+      <p>Meet again and again and the other side can answer back. Tit for tat (share first, then copy their last move) always comes out a few points behind a cheat it is paired with, because it falls for the first move. It wins the contest anyway, by doing well with everybody else.</p>
       <p class="proof" data-claim="longGameTftBeatsCheat"></p>
       <label class="slider">Meetings in the replay below <output></output><input id="longRounds" type="range" min="1" max="100" value="12"></label>
     </article>
@@ -81,11 +86,14 @@
 
     <article>
       <h2>Mistakes, and why forgiving helps</h2>
-      <p>A mistake here means a move comes out the opposite of what was meant. Two tit-for-tat households then fall into a feud: you hit me, so I hit you, so you hit me. Generous tit for tat forgives one time in three, which is usually enough to end it. Put the mistake rate up and replay two of each.</p>
+      <p>A mistake here means a move comes out the opposite of what was meant. Two tit-for-tat households then fall into a feud: you hit me, so I hit you, so you hit me. Generous tit for tat forgives one time in three, which usually ends it. Put the mistake rate up and replay two of each.</p>
       <label class="slider">Mistake rate in the replay and the contest <output></output><input id="matchNoise" type="range" min="0" max="0.2" step="0.01" value="0.05"></label>
-      <p class="proof" data-claim="generousWinsAmongNice"></p>
-      <p>Forgiveness is not free, though. Put cheats and coin-flippers back into the room and the generous one gets milked.</p>
-      <p class="proof" data-claim="generousLosesInFullRoster"></p>
+      <p class="proof" data-claim="generousPairsEarnMore"></p>
+      <p>The catch: that gain comes from dealing with your own kind. Head to head, the forgiver gives away points.</p>
+      <p class="proof" data-claim="generousTrailsHeadOn"></p>
+      <p>So it matters who you keep meeting. On the grid, forgivers who sit together keep meeting each other.</p>
+      <p class="proof" data-claim="forgiversSpreadOnTheGrid"></p>
+      <button data-scene="forgive">Plant half and half</button>
     </article>
 
     <section id="contest" aria-label="Round-robin contest">
@@ -104,18 +112,18 @@
 
     <article>
       <h2>Good neighbours</h2>
-      <p>When partners are strangers drawn from anywhere, a cheat feeds off the whole village. When you only deal with the eight plots around you, sharers who sit together mostly feed each other, and the cheat at the edge of the patch looks poor next to them. I gave each household just two dealings a season, too few for grudges to do much.</p>
-      <p class="proof" data-claim="neighboursProtectCooperators"></p>
+      <p>When partners are strangers drawn from anywhere, a cheat feeds off the whole village. When you only deal with the eight plots around you, sharers who sit together mostly feed each other, and the cheat at the edge of the patch looks poor next to them. How much this matters depends on how many times neighbours meet in a season.</p>
+      <div class="proof" data-claim="neighboursProtectCooperators"></div>
       <div class="row">
         <button data-scene="neighbours">Neighbours</button>
         <button data-scene="strangers">Strangers</button>
       </div>
-      <p class="note">The rule matters: a household copies the richest plot next to it, only if that plot is strictly richer, and everyone switches at the same moment. A different copying rule can give a different village. With one dealing per season, neighbours don't save anybody: <span data-claim="oneRoundTownFallsToCheats"></span></p>
+      <p class="note">The rule matters: a household copies the richest plot next to it, only if that plot is strictly richer, and everyone switches at the same moment. A different copying rule can give a different village.</p>
     </article>
   </main>
 
   <footer>
-    <p>The tournament idea and tit for tat's fame come from Robert Axelrod's <cite>The Evolution of Cooperation</cite> (1984). Nicky Case's <a href="https://ncase.me/trust/">The Evolution of Trust</a> is the explorable that made me want to poke at this myself. Numbers on this page come from seed sweeps run when the site is built. <a href="https://github.com/viditsinghal2406-dotcom/trust-season">Code</a>.</p>
+    <p>The tournament idea and tit for tat's fame come from Robert Axelrod's <cite>The Evolution of Cooperation</cite> (1984). Nicky Case's <a href="https://ncase.me/trust/">The Evolution of Trust</a> is a lovely explorable on the same question, and worth your time. The numbers on this page come from seed sweeps, and the site will not build if one stops holding. <a href="https://github.com/viditsinghal2406-dotcom/trust-season">Code</a>.</p>
   </footer>
 
   <script type="module" src="/src/main.js"></script>

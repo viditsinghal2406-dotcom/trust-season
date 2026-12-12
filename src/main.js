@@ -33,6 +33,7 @@ const SCENES = {
   takeover: { label: 'Cheats take over', note: 'Mostly trusting households, a few cheats, long seasons. Nobody here answers back.', set: { mix: [85, 15, 0, 0, 0, 0, 0, 0] } },
   comeback: { label: 'Tit for tat comes back', note: 'Cheats are the majority, but a few households answer in kind.', set: { mix: [0, 70, 30, 0, 0, 0, 0, 0] } },
   oneshot: { label: 'One meeting each', note: 'One dealing per season: cheating wins.', set: { mix: [30, 30, 40, 0, 0, 0, 0, 0], rounds: 1 } },
+  forgive: { label: 'Forgivers and copycats', note: 'Half tit for tat, half generous, and 5% of moves go wrong.', set: { mix: [0, 0, 50, 0, 50, 0, 0, 0], noise: 0.05 } },
   neighbours: { label: 'Good neighbours', note: 'Two dealings a season, fixed neighbours. Cooperators often hold on.', set: { mix: [30, 30, 40, 0, 0, 0, 0, 0], rounds: 2 } },
   strangers: { label: 'Only strangers', note: 'The same village, but partners are drawn at random.', set: { mix: [30, 30, 40, 0, 0, 0, 0, 0], rounds: 2, mixed: true } },
   muddle: { label: 'A muddled year', note: 'Everyone lives here and 5% of moves go wrong.', set: { mix: [10, 20, 20, 15, 20, 10, 5, 0], noise: 0.05, mutation: 0.002 } },
@@ -138,9 +139,10 @@ $('town').addEventListener('click', (e) => {
   const box = $('town').getBoundingClientRect();
   const x = Math.floor(((e.clientX - box.left) / box.width) * town.w);
   const y = Math.floor(((e.clientY - box.top) / box.height) * town.h);
-  const i = y * town.w + x;
+  const i = Math.min(town.h - 1, Math.max(0, y)) * town.w + Math.min(town.w - 1, Math.max(0, x));
   const info = INFO[town.cells[i]];
-  $('tip').textContent = `Plot ${x + 1}, ${y + 1}: ${info.name}. ${info.gloss} ${town.generation ? `Last harvest: ${town.scores[i]} points.` : "No harvest yet."}`;
+  const before = town.played?.[i];
+  $('tip').textContent = `Plot ${(i % town.w) + 1}, ${((i / town.w) | 0) + 1}: ${info.name}. ${info.gloss} ${town.generation ? `Last harvest: ${town.scores[i]} points${before !== town.cells[i] ? `, earned as ${INFO[before].name.toLowerCase()} before switching` : ''}.` : "No harvest yet."}`;
 });
 
 // ---- replay a match ----
@@ -203,24 +205,35 @@ TRAITS.forEach((label, i) => {
 });
 
 // ---- claims ----
-const range = (c) => `${pct(c.ci[0])} to ${pct(c.ci[1])}`;
 const SENTENCES = {
-  oneShotCheatWins: (c) => `In a one-meeting contest, always cheat beat tit for tat in ${c.wins} of ${c.n} seeds.`,
-  longGameTftBeatsCheat: (c) => `Over 200 meetings, tit for tat beat always cheat in ${c.wins} of ${c.n} seeds.`,
-  generousWinsAmongNice: (c) => `Among mostly nice players at 5% mistakes, generous tit for tat finished ahead of plain tit for tat in ${c.wins} of ${c.n} seeds (95% interval ${range(c)}). More often than not, not always.`,
-  generousLosesInFullRoster: (c) => `With the whole roster in the room at 5% mistakes, it finished ahead in only ${c.wins} of ${c.n} seeds (95% interval ${range(c)}).`,
-  neighboursProtectCooperators: (c) => `Fixed neighbours: cheats fell below a tenth of the village in ${c.spatial.cleared} of ${c.spatial.n} seeds. Strangers only: ${c.mixed.cleared} of ${c.mixed.n}.`,
-  oneRoundTownFallsToCheats: (c) => `cheats were pushed below a tenth in ${c.cleared} of ${c.n} seeds.`,
+  oneShotCheatWins: () => 'With one meeting per match, always cheat finishes the round-robin ahead of tit for tat.',
+  longGameTftBeatsCheat: () => 'With 200 meetings per match, tit for tat finishes the round-robin far ahead of always cheat, although cheat still edges it in their own match.',
+  generousPairsEarnMore: (c) => `Over 200 meetings at 5% mistakes, two generous households earned more than two tit-for-tats in ${c.wins} of ${c.n} seeds.`,
+  generousTrailsHeadOn: (c) => `In a contest of the four nice strategies where nobody meets a copy of itself, generous tit for tat finished ahead of plain in only ${c.wins} of ${c.n} seeds.`,
+  forgiversSpreadOnTheGrid: (c) => `Start the village half and half, 5% mistakes, 10 meetings a season. After 100 seasons the forgivers held more land in ${c.grid} of ${c.n} seeds on the grid, and ${c.strangers} of ${c.n} among strangers.`,
 };
+const DETERMINISTIC = ['oneShotCheatWins', 'longGameTftBeatsCheat'];
+
+function windowTable({ window: rows }) {
+  const cells = (tag, values) => el('tr', {}, ...values.map((v) => el(tag, { textContent: v })));
+  return el('div', {},
+    el('p', { textContent: 'Seeds out of 100 in which cheats were pushed below a tenth of the village (20 × 20 plots, 100 seasons):' }),
+    el('table', {},
+      cells('th', ['Meetings', ...rows.map((r) => r.rounds)]),
+      cells('td', ['Neighbours', ...rows.map((r) => r.spatial)]),
+      cells('td', ['Strangers', ...rows.map((r) => r.strangers)])),
+    el('p', { textContent: 'One meeting and nobody is saved. Two or three and the grid does what strangers cannot. From about six, strangers manage too.' }));
+}
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 document.querySelectorAll('[data-claim]').forEach((node) => {
   const key = node.dataset.claim;
   const claim = saved.claims[key];
   if (!claim?.pass) { node.hidden = true; return; } // never show a number the sweep no longer supports
+  if (key === 'neighboursProtectCooperators') { node.append(windowTable(claim)); return; }
   node.append(el('span', { textContent: SENTENCES[key](claim) }));
-  if (key === 'oneRoundTownFallsToCheats') return;
+  if (DETERMINISTIC.includes(key)) return;
   const out = el('em', { className: 'fresh' });
-  const button = el('button', { className: 'small', textContent: 'Check it on 100 fresh seeds' });
+  const button = el('button', { className: 'small', textContent: 'Check it on fresh seeds' });
   button.addEventListener('click', () => {
     button.disabled = true;
     out.textContent = 'Running…';
@@ -228,7 +241,7 @@ document.querySelectorAll('[data-claim]').forEach((node) => {
       if (data.claim !== key) return;
       worker.removeEventListener('message', done);
       button.disabled = false;
-      out.textContent = `Seeds ${data.from} to ${data.from + 99}: ${SENTENCES[key](data.result)}`;
+      out.textContent = `Seeds ${data.from} to ${data.from + data.result.n - 1}: ${SENTENCES[key](data.result)}`;
     });
     worker.postMessage({ claim: key, from: 100000 + ((Math.random() * 800000) | 0) });
   });

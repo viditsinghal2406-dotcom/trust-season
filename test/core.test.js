@@ -59,7 +59,7 @@ describe('tournament', () => {
     }
     expect(wins / 60).toBeGreaterThan(0.9);
   });
-  it('among nice players only, generous beats plain tit for tat at 5% mistakes (tuning seeds 1-60)', () => {
+  it('in a round-robin of nice players that includes self-play, generous beats plain at 5% mistakes (tuning seeds 1-60)', () => {
     let wins = 0;
     for (let seed = 1; seed <= 60; seed++) {
       const nice = [S.titForTat(), S.generousTitForTat(), S.grudger(), S.alwaysCooperate()];
@@ -79,6 +79,13 @@ describe('evolution', () => {
       const s = shares(town);
       expect(s.slice(3).every((x) => x === 0)).toBe(true);
       expect(s.reduce((a, b) => a + b, 0)).toBe(144);
+    }
+  });
+  it('on the grid with mistakes, forgivers out-spread tit for tat (tuning seeds 1-10)', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const town = makeTown({ ...base, w: 20, h: 20, mix: [0, 0, 1, 0, 1, 0, 0], rounds: 10, noise: 0.05 }, makeRng(seed));
+      for (let g = 0; g < 100; g++) step(town);
+      expect(shares(town)[4]).toBeGreaterThan(shares(town)[2]);
     }
   });
   it('is deterministic for a seed', () => {
