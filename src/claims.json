@@ -1,0 +1,94 @@
+{
+  "hash": "cbf92bf06671c8ac",
+  "claims": {
+    "oneShotCheatWins": {
+      "wins": 200,
+      "n": 200,
+      "rate": 1,
+      "ci": [
+        0.9811539940816791,
+        1
+      ],
+      "meanDiff": 12.56,
+      "pass": true
+    },
+    "longGameTftBeatsCheat": {
+      "wins": 200,
+      "n": 200,
+      "rate": 1,
+      "ci": [
+        0.9811539940816791,
+        1
+      ],
+      "meanDiff": 764.47,
+      "pass": true
+    },
+    "generousWinsAmongNice": {
+      "wins": 138,
+      "n": 200,
+      "rate": 0.69,
+      "ci": [
+        0.622826945087378,
+        0.75001157266366
+      ],
+      "meanDiff": 27.425,
+      "pass": true
+    },
+    "generousLosesInFullRoster": {
+      "wins": 70,
+      "n": 200,
+      "rate": 0.35,
+      "ci": [
+        0.28728715939415395,
+        0.41836664238134236
+      ],
+      "meanDiff": -89.355,
+      "pass": true
+    },
+    "neighboursProtectCooperators": {
+      "spatial": {
+        "niceShare": 0.5658000000000001,
+        "cleared": 59,
+        "n": 100,
+        "rate": 0.59,
+        "ci": [
+          0.4920125056109662,
+          0.6813284290433533
+        ]
+      },
+      "mixed": {
+        "niceShare": 0,
+        "cleared": 0,
+        "n": 100,
+        "rate": 0,
+        "ci": [
+          0,
+          0.03699480747600191
+        ]
+      },
+      "pass": true
+    },
+    "oneRoundTownFallsToCheats": {
+      "niceShare": 0.00045,
+      "cleared": 0,
+      "n": 100,
+      "rate": 0,
+      "ci": [
+        0,
+        0.03699480747600191
+      ],
+      "pass": true
+    },
+    "longSeasonsStrangers": {
+      "niceShare": 1,
+      "cleared": 100,
+      "n": 100,
+      "rate": 1,
+      "ci": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "pass": true
+    }
+  }
+}
