@@ -1,0 +1,21 @@
+{
+  "name": "trust-season",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/sweep-claims.js --check && vite build",
+    "claims": "node scripts/sweep-claims.js",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "@fontsource/literata": "^5.1.0",
+    "@fontsource/rokkitt": "^5.1.0"
+  }
+}
