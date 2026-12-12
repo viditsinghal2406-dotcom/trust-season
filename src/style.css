@@ -62,3 +62,8 @@ a { color: var(--paddy); }
   .plot { position: static; }
   #town { max-width: 88svh; }
 }
+@media (pointer: coarse) { button.small { min-height: 36px; } }
+@media (max-width: 360px) {
+  table { font-size: 12px; }
+  tr > :first-child { width: 5.6em; }
+}
