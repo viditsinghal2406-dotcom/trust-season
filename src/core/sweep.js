@@ -1,6 +1,7 @@
 import { makeRng } from './rng.js';
 import { roundRobin } from './tournament.js';
 import { makeTown, step, shares } from './evolution.js';
+import { play } from './match.js';
 import * as S from './strategies.js';
 
 // Forgiveness claim: half tit for tat, half generous.
@@ -43,4 +44,17 @@ export function townSweep({ mix, rounds, noise = 0, mixed, size = 20, generation
     if (s[4] > s[2]) forgiversAhead++;
   }
   return { niceShare: nice / seeds.length, cleared, forgiversAhead, n: seeds.length, rate: cleared / seeds.length, ci: wilson(cleared, seeds.length) };
+}
+
+export function forgivingPairs(seeds) {
+  const earns = (make, seed) => play(make(), make(), 200, 0.05, makeRng(seed)).sa;
+  return { wins: seeds.filter((s) => earns(S.generousTitForTat, s) > earns(S.titForTat, s)).length, n: seeds.length };
+}
+
+export const forgivingHeadOn = (seeds) =>
+  beats(NICE_FIELD, 'Generous tit for tat', 'Tit for tat', { rounds: 200, noise: 0.05, seeds, selfPlay: false });
+
+export function forgivingTown(seeds) {
+  const town = (mixed) => townSweep({ mix: FORGIVE_MIX, rounds: 10, noise: 0.05, mixed, seeds }).forgiversAhead;
+  return { grid: town(false), strangers: town(true), n: seeds.length };
 }

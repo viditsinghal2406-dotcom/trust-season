@@ -52,6 +52,16 @@ function partners(town) {
   return { lists, edges };
 }
 
+// Who to copy: the richest of the others if strictly richer than me, ties broken at random. Null means stay.
+export function richer(i, others, scores, rng) {
+  let best = scores[i], pick = [];
+  for (const j of others) {
+    if (scores[j] > best) { best = scores[j]; pick = [j]; }
+    else if (scores[j] === best && pick.length) pick.push(j);
+  }
+  return pick.length ? pick[(rng() * pick.length) | 0] : null;
+}
+
 export function step(town) {
   const { cells, pool, rounds, noise, rng } = town;
   const n = cells.length;
@@ -64,12 +74,8 @@ export function step(town) {
   const next = cells.slice();
   town.played = cells; // who earned these scores
   for (let i = 0; i < n; i++) {
-    let best = scores[i], pick = [];
-    for (const j of lists[i]) {
-      if (scores[j] > best) { best = scores[j]; pick = [j]; }
-      else if (scores[j] === best && pick.length) pick.push(j);
-    }
-    if (pick.length) next[i] = cells[pick[(rng() * pick.length) | 0]];
+    const j = richer(i, lists[i], scores, rng);
+    if (j !== null) next[i] = cells[j];
   }
   if (town.mutation > 0) {
     for (let i = 0; i < n; i++) {

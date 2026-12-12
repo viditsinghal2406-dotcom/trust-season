@@ -231,7 +231,7 @@ document.querySelectorAll('[data-claim]').forEach((node) => {
   if (!claim?.pass) { node.hidden = true; return; } // never show a number the sweep no longer supports
   if (key === 'neighboursProtectCooperators') { node.append(windowTable(claim)); return; }
   node.append(el('span', { textContent: SENTENCES[key](claim) }));
-  if (DETERMINISTIC.includes(key)) return;
+  if (DETERMINISTIC.includes(key)) { node.className = 'aside'; return; }
   const out = el('em', { className: 'fresh' });
   const button = el('button', { className: 'small', textContent: 'Check it on fresh seeds' });
   button.addEventListener('click', () => {

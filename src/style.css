@@ -37,6 +37,7 @@ input[type=number] { width: 7.5em; }
 article, #match, #contest, #custom { max-width: 66ch; margin: 0 auto; }
 .proof { border-left: 6px solid #d9a400; background: var(--straw); padding: 10px 16px; }
 .fresh { display: block; margin-top: 6px; }
+.aside { font-style: italic; color: var(--paddy); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; table-layout: fixed; }
 th, td { border-bottom: 1px solid var(--line); padding: 4px 0; text-align: center; }
 tr > :first-child { text-align: left; width: 6.5em; }

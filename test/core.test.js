@@ -3,7 +3,7 @@ import { makeRng } from '../src/core/rng.js';
 import { payoff } from '../src/core/payoff.js';
 import { play } from '../src/core/match.js';
 import { roundRobin } from '../src/core/tournament.js';
-import { makeTown, step, shares, neighbours } from '../src/core/evolution.js';
+import { makeTown, step, shares, neighbours, richer } from '../src/core/evolution.js';
 import * as S from '../src/core/strategies.js';
 
 describe('payoff', () => {
@@ -104,5 +104,33 @@ describe('evolution', () => {
     const town = makeTown({ ...base, mutation: 0.05 }, makeRng(2));
     for (let g = 0; g < 20; g++) step(town);
     expect(shares(town).slice(3).some((x) => x > 0)).toBe(true);
+  });
+});
+
+describe('copying', () => {
+  it('breaks ties between equally rich neighbours at random', () => {
+    const picks = new Set();
+    for (let seed = 1; seed <= 40; seed++) picks.add(richer(0, [1, 2, 3], [1, 9, 9, 4], makeRng(seed)));
+    expect([...picks].sort()).toEqual([1, 2]);
+  });
+  it('stays put when nobody is strictly richer', () => {
+    expect(richer(0, [1, 2], [9, 9, 3], makeRng(1))).toBe(null);
+  });
+});
+
+describe('detective under mistakes', () => {
+  // It can only see what happened, so a pushover's slip looks like a reply.
+  it('exploits an opponent that never cheated during the probe', () => {
+    expect(S.detective().move([1, 0, 1, 1], [1, 1, 1, 1])).toBe(0);
+  });
+  it('treats one accidental cheat during the probe as retaliation and plays tit for tat', () => {
+    expect(S.detective().move([1, 0, 1, 1], [1, 1, 0, 1])).toBe(1);
+  });
+  it('ignores what it meant to do and counts what happened', () => {
+    const r = play(S.detective(), S.titForTat(), 8, 0.3, makeRng(4));
+    for (let i = 5; i < 8; i++) {
+      const move = S.detective().move(r.ha.slice(0, i), r.hb.slice(0, i));
+      expect(move).toBe(r.hb.slice(0, 4).includes(0) ? r.hb[i - 1] : 0);
+    }
   });
 });

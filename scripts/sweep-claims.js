@@ -3,10 +3,8 @@
 //   node scripts/sweep-claims.js --check  fail if claims.json is stale or a claim no longer holds
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { beats, townSweep, NICE_FIELD, CLAIM_MIX, FORGIVE_MIX } from '../src/core/sweep.js';
-import { makeRoster, titForTat, generousTitForTat } from '../src/core/strategies.js';
-import { play } from '../src/core/match.js';
-import { makeRng } from '../src/core/rng.js';
+import { beats, townSweep, CLAIM_MIX, forgivingPairs, forgivingHeadOn, forgivingTown } from '../src/core/sweep.js';
+import { makeRoster } from '../src/core/strategies.js';
 
 const root = new URL('..', import.meta.url);
 const coreHash = () => {
@@ -35,19 +33,13 @@ const shortGame = beats(makeRoster, 'Always cheat', 'Tit for tat', { rounds: 1, 
 claim('oneShotCheatWins', shortGame, shortGame.ci[0] > 0.6);
 const longGame = beats(makeRoster, 'Tit for tat', 'Always cheat', { rounds: 200, noise: 0, seeds: S200 });
 claim('longGameTftBeatsCheat', longGame, longGame.ci[0] > 0.95);
-// Two generous households against two tit-for-tats, 200 meetings, 5% mistakes.
-let twinWins = 0;
-for (const seed of S200) {
-  const g = play(generousTitForTat(), generousTitForTat(), 200, 0.05, makeRng(seed)).sa;
-  if (g > play(titForTat(), titForTat(), 200, 0.05, makeRng(seed)).sa) twinWins++;
-}
-claim('generousPairsEarnMore', { wins: twinWins, n: 200 }, twinWins >= 190);
+const pairs = forgivingPairs(S200);
+claim('generousPairsEarnMore', pairs, pairs.wins >= 190);
 // The same two, but each only ever meets others: here forgiveness does not pay.
-const noSelf = beats(NICE_FIELD, 'Generous tit for tat', 'Tit for tat', { rounds: 200, noise: 0.05, seeds: S200, selfPlay: false });
-claim('generousTrailsHeadOn', noSelf, noSelf.ci[1] < 0.5);
-const gridForgive = townSweep({ mix: FORGIVE_MIX, rounds: 10, noise: 0.05, mixed: false, seeds: S100 });
-const strangerForgive = townSweep({ mix: FORGIVE_MIX, rounds: 10, noise: 0.05, mixed: true, seeds: S100 });
-claim('forgiversSpreadOnTheGrid', { grid: gridForgive.forgiversAhead, strangers: strangerForgive.forgiversAhead, n: 100 }, gridForgive.forgiversAhead >= 90 && strangerForgive.forgiversAhead <= 20);
+const headOn = forgivingHeadOn(S200);
+claim('generousTrailsHeadOn', headOn, headOn.ci[1] < 0.5);
+const spread = forgivingTown(S100);
+claim('forgiversSpreadOnTheGrid', spread, spread.grid >= 90 && spread.strangers <= 20);
 
 // The town, across season lengths, on a 20 x 20 grid after 100 seasons.
 const window = [];
