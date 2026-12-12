@@ -10,7 +10,7 @@ h2 { font-size: 32px; margin: 56px 0 10px; font-weight: 800; }
 .lede { max-width: 62ch; font-size: 19px; margin: 8px 0 24px; }
 .field { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 28px; }
 .plot { position: sticky; top: 12px; }
-#town { width: 100%; aspect-ratio: 1; display: block; border: 3px solid var(--soil); cursor: pointer; }
+#town { width: 100%; max-width: max(280px, calc(100svh - 230px)); margin: 0 auto; aspect-ratio: 1; display: block; border: 3px solid var(--soil); cursor: pointer; }
 #shares { width: 100%; height: 130px; display: block; margin-top: 14px; border-bottom: 2px solid var(--soil); background: var(--straw); }
 .caption, .note { font-size: 14px; font-style: italic; margin: 6px 0; }
 .caption strong { font-style: normal; }
@@ -56,4 +56,9 @@ a { color: var(--paddy); }
   .plot { position: static; }
   #board li { grid-template-columns: 28px 1fr 3em; }
   .track { grid-column: 2 / -1; grid-row: 2; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .field { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .plot { position: static; }
+  #town { max-width: 88svh; }
 }
